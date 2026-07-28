@@ -175,6 +175,48 @@ footer { height: 70px; padding: 0 clamp(20px, 4vw, 64px); display: flex; justify
 footer code { color: #aaa; font-family: monospace; }
 footer a { color: #aaa; text-decoration: none; }
 
+/* Privacy policy */
+.policy-page { min-height: 100vh; background: var(--paper); }
+.policy-hero {
+  padding: 56px clamp(20px, 6vw, 96px) 44px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.policy-hero h1 {
+  max-width: 980px;
+  margin: 0;
+  font-size: clamp(40px, 6vw, 76px);
+  line-height: .94;
+  letter-spacing: -.045em;
+  text-transform: uppercase;
+}
+.policy-hero h1::after { content: "."; color: var(--accent); }
+.policy-hero p:last-child { margin: 18px 0 0; color: var(--muted); font-size: 13px; }
+.policy-content {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 46px clamp(20px, 4vw, 64px) 80px;
+}
+.policy-content section {
+  padding: 24px 0;
+  border-bottom: 1px solid #d8d8d6;
+}
+.policy-content h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  letter-spacing: -.02em;
+}
+.policy-content p {
+  margin: 0;
+  color: #55555a;
+  font-size: 13px;
+  line-height: 1.75;
+}
+.policy-content code {
+  font: 11px/1.5 "SFMono-Regular", Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
 /* Custom GPT setup guide */
 .guide { min-height: 100vh; }
 .guide-hero {

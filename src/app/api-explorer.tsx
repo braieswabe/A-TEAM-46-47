@@ -223,6 +223,7 @@ export default function ApiExplorer(props: ExplorerProps) {
           <nav aria-label="Primary navigation">
             <a className="active" href="/">API Explorer</a>
             <a href="/instructions">Setup Instructions</a>
+            <a href="/privacy">Privacy Policy</a>
           </nav>
           <div className="top-meta">
             <span className="live-dot" /> API ONLINE

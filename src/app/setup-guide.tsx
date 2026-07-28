@@ -27,6 +27,7 @@ function CopyButton({ value, label = "COPY" }: { value: string; label?: string }
 export default function SetupGuide(props: SetupGuideProps) {
   const schemaUrl = `${props.productionUrl}/openapi.yaml`;
   const healthUrl = `${props.productionUrl}/api/health`;
+  const privacyUrl = `${props.productionUrl}/privacy`;
 
   return (
     <main className="guide" style={{ "--accent": props.accent } as React.CSSProperties}>
@@ -38,6 +39,7 @@ export default function SetupGuide(props: SetupGuideProps) {
           <nav aria-label="Primary navigation">
             <a href="/">API Explorer</a>
             <a className="active" href="/instructions">Setup Instructions</a>
+            <a href="/privacy">Privacy Policy</a>
           </nav>
           <a className="schema-link" href="/openapi.yaml" target="_blank">OPEN SCHEMA ↗</a>
         </div>
@@ -204,8 +206,13 @@ export default function SetupGuide(props: SetupGuideProps) {
               <ol className="detail-list" start={5}>
                 <li><span>5</span><p>Confirm the editor detects the expected operations and shows no schema errors.</p></li>
                 <li><span>6</span><p>Confirm the schema’s first <code>servers.url</code> matches <code>{props.productionUrl}</code> exactly, with HTTPS and no extra path.</p></li>
-                <li><span>7</span><p>If prompted for a Privacy Policy URL, use an organization-approved policy. A valid policy URL is required for GPTs shared publicly by link or in the GPT Store.</p></li>
+                <li><span>7</span><p>For the Privacy Policy URL, paste the project policy URL below.</p></li>
               </ol>
+              <div className="schema-card">
+                <span>PRIVACY POLICY URL</span>
+                <code>{privacyUrl}</code>
+                <div><CopyButton value={privacyUrl} label="COPY URL" /><a href="/privacy" target="_blank">VIEW POLICY ↗</a></div>
+              </div>
             </div>
           </section>
 
