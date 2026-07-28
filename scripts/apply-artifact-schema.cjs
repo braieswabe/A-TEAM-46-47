@@ -18,7 +18,7 @@ async function main() {
   const sql = neon(env.DATABASE_URL);
   const source = fs.readFileSync(path.join(process.cwd(), "drizzle", "0001_status_artifacts.sql"), "utf8");
   for (const statement of source.split(";").map((value) => value.trim()).filter(Boolean)) {
-    await sql.unsafe(statement);
+    await sql.query(statement);
   }
   console.log(JSON.stringify({ ok: true, migration: "0001_status_artifacts" }));
 }

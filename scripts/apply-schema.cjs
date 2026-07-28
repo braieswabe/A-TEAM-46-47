@@ -112,7 +112,7 @@ async function main() {
       on conflict (name) do nothing`,
   ];
 
-  for (const query of ddl) await sql.unsafe(query);
+  for (const query of ddl) await sql.query(query);
   console.log(JSON.stringify({ ok: true, tables: 8, seededSampleClient: true }));
 }
 
