@@ -28,6 +28,7 @@ export default function SetupGuide(props: SetupGuideProps) {
   const schemaUrl = `${props.productionUrl}/openapi.yaml`;
   const healthUrl = `${props.productionUrl}/api/health`;
   const privacyUrl = `${props.productionUrl}/privacy`;
+  const usageUrl = `${props.productionUrl}/usage`;
 
   return (
     <main className="guide" style={{ "--accent": props.accent } as React.CSSProperties}>
@@ -38,8 +39,10 @@ export default function SetupGuide(props: SetupGuideProps) {
         <div className="top-actions">
           <nav aria-label="Primary navigation">
             <a href="/">API Explorer</a>
+            <a href="/reports">Reports</a>
             <a className="active" href="/instructions">Setup Instructions</a>
-            <a href="/privacy">Privacy Policy</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/usage">Responsible Use</a>
           </nav>
           <a className="schema-link" href="/openapi.yaml" target="_blank">OPEN SCHEMA ↗</a>
         </div>
@@ -95,6 +98,8 @@ export default function SetupGuide(props: SetupGuideProps) {
                 <div><span>✓</span><p><b>Production deployment</b><small>A working HTTPS deployment of this repository at the production URL below.</small></p></div>
                 <div><span>✓</span><p><b>Action secret</b><small>The exact server-side <code>GPT_ACTION_SECRET</code>. Never paste it into GPT instructions or Knowledge.</small></p></div>
                 <div><span>✓</span><p><b>Allowed domain</b><small>Your workspace administrator must allow the production domain for GPT Actions.</small></p></div>
+                <div><span>✓</span><p><b>Image Generation</b><small>Enable native image creation for requested visual reporting assets.</small></p></div>
+                <div><span>✓</span><p><b>Code Interpreter &amp; Data Analysis</b><small>Enable file, chart, PDF, and document creation in ChatGPT.</small></p></div>
               </div>
               <div className="official-note">
                 <strong>Current OpenAI behavior</strong>
@@ -212,6 +217,11 @@ export default function SetupGuide(props: SetupGuideProps) {
                 <span>PRIVACY POLICY URL</span>
                 <code>{privacyUrl}</code>
                 <div><CopyButton value={privacyUrl} label="COPY URL" /><a href="/privacy" target="_blank">VIEW POLICY ↗</a></div>
+              </div>
+              <div className="schema-card">
+                <span>RESPONSIBLE USE URL</span>
+                <code>{usageUrl}</code>
+                <div><CopyButton value={usageUrl} label="COPY URL" /><a href="/usage" target="_blank">VIEW POLICY ↗</a></div>
               </div>
             </div>
           </section>

@@ -14,8 +14,9 @@ import {
 } from "@/lib/db";
 import { searchJiraIssues } from "@/lib/jira";
 import { searchOutlookMessages } from "@/lib/outlook";
-import { buildStatusReportData } from "@/lib/status-processor";
-import { generateStatusWorkbook } from "@/lib/xlsx";
+import { buildStatusReportData, EvidenceNote } from "@/lib/status-processor";
+import { renderStatusArtifacts } from "@/lib/status-artifacts";
+import { getStatusBrandContext } from "@/lib/brand-context";
 
 type RunRequest = {
   jira?: { q?: string; project?: string; status?: string; limit?: number };
@@ -23,6 +24,7 @@ type RunRequest = {
   performanceCsv?: string;
   fixtureJiraIssues?: Awaited<ReturnType<typeof searchJiraIssues>>["issues"];
   fixtureOutlookMessages?: Awaited<ReturnType<typeof searchOutlookMessages>>["messages"];
+  notes?: Array<Omit<EvidenceNote, "externalId">>;
 };
 
 function slug(value: string) {
@@ -38,6 +40,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params;
   const [run] = await db.select().from(reportRuns).where(eq(reportRuns.id, id)).limit(1);
   if (!run) return jsonError("Report run not found", 404);
+  if (run.status === "complete") return jsonError("Report run is already complete; create a new run to regenerate it", 409);
 
   await db.update(reportRuns).set({ status: "generating", updatedAt: new Date() }).where(eq(reportRuns.id, id));
 
@@ -67,6 +70,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       error: (err as Error).message,
     }));
     const metrics = parsePerformanceCsv(request.performanceCsv);
+    const notes: EvidenceNote[] = (request.notes || []).map((note, index) => ({
+      ...note,
+      externalId: `note-${index + 1}`,
+    }));
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
     const sourcesToPersist = [
       ...jiraResult.issues.map((issue) => ({
@@ -79,6 +87,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         sourceDate: issue.updated,
         content: issue.descriptionText,
         metadata: issue,
+        expiresAt,
       })),
       ...outlookResult.messages.map((message) => ({
         reportRunId: id,
@@ -90,6 +99,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         sourceDate: message.receivedDateTime,
         content: message.bodyPreview,
         metadata: message,
+        expiresAt,
       })),
       ...confluenceResult.pages.map((page) => ({
         reportRunId: id,
@@ -99,6 +109,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         url: page.url,
         content: page.excerpt,
         metadata: page,
+        expiresAt,
+      })),
+      ...notes.map((note) => ({
+        reportRunId: id,
+        sourceType: note.sourceType,
+        externalId: note.externalId,
+        title: note.title,
+        url: note.url,
+        author: note.author,
+        sourceDate: note.sourceDate,
+        content: note.content,
+        metadata: { sourceType: note.sourceType },
+        expiresAt,
       })),
     ];
 
@@ -132,6 +155,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       jiraIssues: jiraResult.issues,
       outlookMessages: outlookResult.messages,
       metrics,
+      notes,
+      contextPages: confluenceResult.pages,
     });
     const sourceIdByExternal = new Map<string, string>();
     const persistedSources = await db
@@ -165,20 +190,23 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         summary: rec.summary,
         rationale: rec.rationale,
         priority: rec.priority,
+        sourceIds: rec.sourceIds.map((sourceId) => sourceIdByExternal.get(sourceId) || sourceId),
       })),
     );
 
-    const workbook = await generateStatusWorkbook(reportData);
-    const fileName = `${slug(run.clientName)}-status-report-${run.reportDate}.xlsx`;
-    const [file] = await db
+    const brandContext = await getStatusBrandContext();
+    const artifacts = await renderStatusArtifacts(reportData, brandContext);
+    const files = await db
       .insert(generatedFiles)
-      .values({
+      .values(artifacts.map((artifact) => ({
         reportRunId: id,
-        fileName,
-        mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        contentBase64: workbook.toString("base64"),
-        sizeBytes: workbook.length,
-      })
+        kind: artifact.kind,
+        fileName: artifact.fileName,
+        mimeType: artifact.mimeType,
+        contentBase64: artifact.buffer.toString("base64"),
+        sizeBytes: artifact.buffer.length,
+        expiresAt,
+      })))
       .returning();
 
     const sourceCounts = {
@@ -186,6 +214,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       outlook: outlookResult.count,
       confluence: confluenceResult.count,
       performanceCsvRows: metrics.length,
+      notes: notes.length,
     };
     await db
       .update(reportRuns)
@@ -194,8 +223,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         sourceCounts,
         evidenceSummary: {
           jiraJql: "jql" in jiraResult ? jiraResult.jql : null,
-          generatedFileId: file.id,
+          generatedFileIds: files.map((file) => file.id),
           confluenceError: "error" in confluenceResult ? confluenceResult.error : null,
+          warnings: [
+            metrics.length ? null : "No structured performance CSV was available.",
+            confluenceResult.count ? null : "No sourced industry-trend context was available.",
+            brandContext.warning,
+          ].filter(Boolean),
+          brand: {
+            source: brandContext.source,
+            sourceQuality: brandContext.sourceQuality,
+            typography: brandContext.typography,
+            primaryColor: brandContext.colors.primary,
+          },
         },
         updatedAt: new Date(),
       })
@@ -208,12 +248,22 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       sourceCounts,
       statusItemCount: reportData.items.length,
       recommendations: reportData.recommendations,
-      file: {
-        id: file.id,
-        fileName,
-        sizeBytes: workbook.length,
-        downloadPath: `/api/report-runs/${id}/download`,
+      brand: {
+        source: brandContext.source,
+        sourceQuality: brandContext.sourceQuality,
+        warning: brandContext.warning,
       },
+      expiresAt: expiresAt.toISOString(),
+      files: files.map((file) => ({
+        id: file.id,
+        kind: file.kind,
+        fileName: file.fileName,
+        mimeType: file.mimeType,
+        sizeBytes: file.sizeBytes,
+        downloadPath: file.kind === "xlsx"
+          ? `/api/report-runs/${id}/download`
+          : `/api/report-runs/${id}/files/${file.id}`,
+      })),
     });
   } catch (err) {
     await db

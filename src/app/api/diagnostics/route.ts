@@ -5,6 +5,7 @@ import { clients, generatedFiles, getDb, reportRuns, refreshRuns, statusItems } 
 import { jiraConfigured } from "@/lib/jira";
 import { outlookConfigured } from "@/lib/outlook";
 import { confluenceConfigured } from "@/lib/confluence";
+import { getStatusBrandContext } from "@/lib/brand-context";
 
 export async function GET(req: NextRequest) {
   const denied = requireActionAuth(req);
@@ -37,6 +38,7 @@ export async function GET(req: NextRequest) {
     };
   }
 
+  const brandContext = await getStatusBrandContext();
   return jsonOk({
     ok: true,
     service: "conversion-status-sheets-gpt",
@@ -63,10 +65,25 @@ export async function GET(req: NextRequest) {
       baseUrl: process.env.CONFLUENCE_BASE_URL || null,
       spaceKey: process.env.CONFLUENCE_SPACE_KEY || null,
     },
-    xlsx: { configured: true },
+    artifacts: {
+      configured: true,
+      formats: ["png", "pdf", "docx", "xlsx"],
+      retentionDays: 30,
+    },
+    dashboard: {
+      configured: Boolean(process.env.DASHBOARD_ACCESS_SECRET),
+      sessionCookie: "httpOnly-secure-sameSite",
+    },
+    emailDrafts: {
+      configured: outlookConfigured(),
+      sendsAutomatically: false,
+    },
     brandKit: {
       configured: Boolean(process.env.BRAND_KIT_API_BASE_URL && process.env.BRAND_KIT_API_SECRET),
       baseUrl: process.env.BRAND_KIT_API_BASE_URL || null,
+      activeSource: brandContext.source,
+      sourceQuality: brandContext.sourceQuality,
+      warning: brandContext.warning,
     },
   });
 }

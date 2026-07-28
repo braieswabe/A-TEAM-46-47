@@ -1,8 +1,8 @@
 {
   "crons": [
     {
-      "path": "/api/cron/refresh-confluence",
-      "schedule": "0 13 * * 1"
+      "path": "/api/cron/purge-expired",
+      "schedule": "30 4 * * *"
     }
   ]
 }

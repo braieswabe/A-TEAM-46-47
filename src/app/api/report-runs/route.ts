@@ -25,6 +25,14 @@ const createRunSchema = z.object({
     })
     .default({ q: "" }),
   performanceCsv: z.string().optional(),
+  notes: z.array(z.object({
+    sourceType: z.enum(["meeting", "note_tracker", "manual"]),
+    title: z.string().min(1),
+    sourceDate: z.string().min(1),
+    author: z.string().optional(),
+    content: z.string().min(1),
+    url: z.string().url().optional(),
+  })).max(100).optional(),
 });
 
 export async function POST(req: NextRequest) {

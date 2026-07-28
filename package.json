@@ -12,7 +12,8 @@
     "db:push": "drizzle-kit push",
     "db:seed": "tsx --env-file=.env.local scripts/seed-neon.ts",
     "db:apply-schema": "node scripts/apply-schema.cjs",
-    "test:processor": "tsx scripts/test-processor.ts"
+    "db:apply-artifacts": "node scripts/apply-artifact-schema.cjs",
+    "test:processor": "node --experimental-transform-types scripts/test-processor.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.1",

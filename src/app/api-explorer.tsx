@@ -174,7 +174,12 @@ export default function ApiExplorer(props: ExplorerProps) {
         const downloadUrl = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
         anchor.href = downloadUrl;
-        anchor.download = `status-sheet-${Date.now()}.xlsx`;
+        const disposition = response.headers.get("content-disposition") || "";
+        const encodedName = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+        const quotedName = disposition.match(/filename="([^"]+)"/i)?.[1];
+        anchor.download = encodedName
+          ? decodeURIComponent(encodedName)
+          : quotedName || `conversion-artifact-${Date.now()}`;
         anchor.click();
         URL.revokeObjectURL(downloadUrl);
         body = `Downloaded ${blob.size.toLocaleString()} bytes.`;
@@ -222,8 +227,10 @@ export default function ApiExplorer(props: ExplorerProps) {
         <div className="top-actions">
           <nav aria-label="Primary navigation">
             <a className="active" href="/">API Explorer</a>
-            <a href="/instructions">Setup Instructions</a>
-            <a href="/privacy">Privacy Policy</a>
+            <a href="/reports">Reports</a>
+            <a href="/instructions">Setup</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/usage">Responsible Use</a>
           </nav>
           <div className="top-meta">
             <span className="live-dot" /> API ONLINE

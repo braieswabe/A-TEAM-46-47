@@ -15,8 +15,10 @@ export default function PrivacyPage() {
         <div className="top-actions">
           <nav aria-label="Primary navigation">
             <a href="/">API Explorer</a>
-            <a href="/instructions">Setup Instructions</a>
-            <a className="active" href="/privacy">Privacy Policy</a>
+            <a href="/reports">Reports</a>
+            <a href="/instructions">Setup</a>
+            <a className="active" href="/privacy">Privacy</a>
+            <a href="/usage">Responsible Use</a>
           </nav>
           <a className="schema-link" href="/openapi.yaml" target="_blank">OPEN SCHEMA ↗</a>
         </div>
@@ -25,7 +27,7 @@ export default function PrivacyPage() {
       <section className="policy-hero">
         <p className="eyebrow">Custom GPT Actions privacy</p>
         <h1>Conversion Status Sheets GPT Privacy Policy.</h1>
-        <p>Last updated: July 28, 2026</p>
+        <p>Last updated: July 29, 2026</p>
       </section>
 
       <article className="policy-content">
@@ -36,17 +38,17 @@ export default function PrivacyPage() {
 
         <section>
           <h2>Information Processed</h2>
-          <p>The API may process prompts, client names, client IDs, report dates, reporting periods, Jira search inputs, Outlook search inputs, performance CSV content, report run identifiers, and generated report metadata. The bearer action secret is processed only to authenticate requests.</p>
+          <p>The API may process prompts, client names, client IDs, report dates, reporting periods, Jira and Outlook search inputs, Confluence results, performance CSV content, meeting or note-tracker text, recipient addresses for Outlook drafts, report identifiers, and generated report metadata. The bearer action secret is processed only to authenticate requests.</p>
         </section>
 
         <section>
           <h2>How Information Is Used</h2>
-          <p>Information is used to create report runs, fetch supporting evidence from configured integrations, classify status items, generate XLSX workbooks, provide downloads, and retrieve client progress history for authorized users.</p>
+          <p>Information is used to create report runs, fetch and classify supporting evidence, generate PNG, PDF, DOCX, and XLSX reports, create review-only Outlook drafts, provide private downloads, and retrieve client progress history for authorized users.</p>
         </section>
 
         <section>
           <h2>Storage And Retention</h2>
-          <p>Report runs, generated file metadata, client records, and source summaries may be stored in the configured database. Generated files may be written to configured storage or temporary output paths. Retention is governed by the deployment owner&apos;s database, workspace, Outlook, Jira, and operational policies.</p>
+          <p>Report runs, generated-file metadata, client records, status summaries, delivery-draft metadata, and copied source excerpts may be stored in the configured database. Generated binary content and copied source excerpts expire after 30 days; non-sensitive report metadata and audit history may remain.</p>
         </section>
 
         <section>
@@ -66,7 +68,7 @@ export default function PrivacyPage() {
 
         <section>
           <h2>Contact</h2>
-          <p>For privacy, access, or deletion requests, contact the owner of the Conversion Status Sheets GPT deployment and reference this policy URL: <code>{productionUrl}/privacy</code>.</p>
+          <p>For privacy, access, correction, or deletion requests, use the <a href="https://conversionia.com/" target="_blank" rel="noreferrer">Conversion contact page</a> and reference this policy URL: <code>{productionUrl}/privacy</code>.</p>
         </section>
       </article>
     </main>

@@ -48,6 +48,49 @@ async function getGraphToken() {
   return data.access_token;
 }
 
+export type DraftAttachment = {
+  name: string;
+  contentType: string;
+  contentBase64: string;
+  inline?: boolean;
+  contentId?: string;
+};
+
+export async function createOutlookDraft(options: {
+  to: string[];
+  cc?: string[];
+  subject: string;
+  htmlBody: string;
+  attachments: DraftAttachment[];
+}) {
+  const token = await getGraphToken();
+  const user = encodeURIComponent(process.env.OUTLOOK_USER_ID!);
+  const response = await fetch(`https://graph.microsoft.com/v1.0/users/${user}/messages`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      subject: options.subject,
+      body: { contentType: "HTML", content: options.htmlBody },
+      toRecipients: options.to.map((address) => ({ emailAddress: { address } })),
+      ccRecipients: (options.cc || []).map((address) => ({ emailAddress: { address } })),
+      attachments: options.attachments.map((attachment) => ({
+        "@odata.type": "#microsoft.graph.fileAttachment",
+        name: attachment.name,
+        contentType: attachment.contentType,
+        contentBytes: attachment.contentBase64,
+        isInline: Boolean(attachment.inline),
+        contentId: attachment.contentId,
+      })),
+    }),
+  });
+  if (!response.ok) throw new Error(`Graph draft API ${response.status}: ${(await response.text()).slice(0, 500)}`);
+  return response.json() as Promise<{ id: string; webLink?: string; subject?: string }>;
+}
+
 function escapeOData(value: string) {
   return value.replace(/'/g, "''");
 }

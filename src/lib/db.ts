@@ -44,6 +44,7 @@ export const sourceDocuments = pgTable("source_documents", {
   sourceDate: text("source_date"),
   content: text("content"),
   metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}),
+  expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -91,10 +92,24 @@ export const recommendations = pgTable("recommendations", {
 export const generatedFiles = pgTable("generated_files", {
   id: uuid("id").defaultRandom().primaryKey(),
   reportRunId: uuid("report_run_id").notNull(),
+  kind: text("kind").notNull().default("xlsx"),
   fileName: text("file_name").notNull(),
   mimeType: text("mime_type").notNull(),
-  contentBase64: text("content_base64").notNull(),
+  contentBase64: text("content_base64"),
   sizeBytes: integer("size_bytes").notNull(),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const deliveryDrafts = pgTable("delivery_drafts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  reportRunId: uuid("report_run_id").notNull(),
+  provider: text("provider").notNull().default("outlook"),
+  externalMessageId: text("external_message_id"),
+  webLink: text("web_link"),
+  status: text("status").notNull().default("draft"),
+  recipients: jsonb("recipients").$type<{ to: string[]; cc: string[] }>().default({ to: [], cc: [] }),
+  subject: text("subject"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { StatusWorkbookData, StatusSection } from "@/lib/status-processor";
+import type { StatusWorkbookData, StatusSection } from "./status-processor.ts";
 
 const sections: StatusSection[] = [
   "ITEMS WITH CONVERSION",

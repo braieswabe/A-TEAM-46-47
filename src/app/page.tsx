@@ -41,6 +41,7 @@ const endpoints: Endpoint[] = [
         jira: { q: "Acme", project: "", status: "", limit: 50 },
         outlook: { q: "Acme", limit: 25 },
         performanceCsv: "metric,value,strategy,campaign,location,product\nLeads,142,Growth,Summer Hiring,Dallas,Lead Assist",
+        notes: [{ sourceType: "meeting", title: "Weekly client sync", sourceDate: "2026-07-28", author: "Account team", content: "Client approved the landing-page copy and requested updated photography." }],
       },
       null,
       2,
@@ -61,12 +62,35 @@ const endpoints: Endpoint[] = [
     method: "POST",
     path: "/api/report-runs/{id}/generate",
     title: "Generate status sheet",
-    description: "Fetch evidence, classify the rows, build the XLSX workbook, and save the run to report history.",
     group: "Report workflow",
-    response: "Generated report summary, evidence counts, and file metadata.",
+    description: "Fetch evidence, classify sourced facts, build branded PNG, PDF, DOCX, and XLSX files, and save report history.",
+    response: "Generated report summary, evidence counts, warnings, expiry, and multi-format file manifest.",
     caution: "Contacts configured integrations and writes report history. The run must already exist.",
     params: [path("id", "report run UUID")],
     body: "{}",
+  },
+  {
+    id: "download-file",
+    method: "GET",
+    path: "/api/report-runs/{id}/files/{fileId}",
+    title: "Download report file",
+    description: "Download one generated PNG, PDF, DOCX, or XLSX artifact before its 30-day expiry.",
+    group: "Report workflow",
+    response: "Binary report file.",
+    params: [path("id", "report run UUID"), path("fileId", "generated file UUID")],
+    binary: true,
+  },
+  {
+    id: "email-draft",
+    method: "POST",
+    path: "/api/report-runs/{id}/email-draft",
+    title: "Create Outlook draft",
+    description: "Create a review-only Outlook draft with inline PNG and PDF, DOCX, and XLSX attachments.",
+    group: "Delivery",
+    response: "Outlook draft ID, web link, attachment manifest, and sent=false.",
+    caution: "Never sends automatically. A person must review and send the Outlook draft.",
+    params: [path("id", "completed report run UUID")],
+    body: JSON.stringify({ to: ["reviewer@example.com"], cc: [], introductoryNote: "Please review this week's client status report." }, null, 2),
   },
   {
     id: "download-run",
@@ -96,8 +120,8 @@ export default function Home() {
     <ApiExplorer
       appName="Status Sheets API"
       eyebrow="Reporting operations"
-      description="Create evidence-backed weekly reports from Jira, Outlook, CSV performance data, and Confluence context—then generate and download the finished workbook."
-      version="0.1.0"
+      description="Create evidence-backed weekly reports from Jira, Outlook, performance data, Confluence, and supplied notes—then review branded PNG, PDF, DOCX, and XLSX packages."
+      version="1.0.0"
       productionUrl="https://conversion-status-sheets-gpt.vercel.app"
       localUrl="http://localhost:3102"
       accent="#E36A22"

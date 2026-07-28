@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { parsePerformanceCsv } from "../src/lib/csv";
-import { buildStatusReportData } from "../src/lib/status-processor";
-import { generateStatusWorkbook } from "../src/lib/xlsx";
+import { parsePerformanceCsv } from "../src/lib/csv.ts";
+import { buildStatusReportData } from "../src/lib/status-processor.ts";
+import { generateStatusWorkbook } from "../src/lib/xlsx.ts";
+import { renderStatusArtifacts } from "../src/lib/status-artifacts.ts";
 
 async function main() {
   const csv = fs.readFileSync(path.join(process.cwd(), "fixtures/performance.csv"), "utf8");
@@ -48,10 +49,43 @@ async function main() {
         bodyPreview: "Please provide horizontal and vertical video plus images with people and trucks.",
       },
     ],
+    notes: [{
+      sourceType: "meeting",
+      title: "Weekly client sync",
+      sourceDate: "2026-07-28",
+      author: "Account team",
+      content: "Client approved landing-page copy and requested new photography.",
+      externalId: "note-1",
+    }],
+    contextPages: [{
+      id: "conf-1",
+      title: "Driver recruiting trend",
+      excerpt: "Current sourced context for the reporting period.",
+    }],
   });
   const workbook = await generateStatusWorkbook(data);
   if (workbook.length < 1000) throw new Error("Generated workbook is unexpectedly small");
-  console.log(JSON.stringify({ metrics: metrics.length, items: data.items.length, workbookBytes: workbook.length }));
+  const artifacts = await renderStatusArtifacts(data);
+  const byKind = Object.fromEntries(artifacts.map((artifact) => [artifact.kind, artifact]));
+  if (!byKind.png.buffer.subarray(1, 4).equals(Buffer.from("PNG"))) throw new Error("Invalid PNG signature");
+  if (!byKind.pdf.buffer.subarray(0, 4).equals(Buffer.from("%PDF"))) throw new Error("Invalid PDF signature");
+  if (!byKind.docx.buffer.subarray(0, 2).equals(Buffer.from("PK"))) throw new Error("Invalid DOCX signature");
+  if (!byKind.xlsx.buffer.subarray(0, 2).equals(Buffer.from("PK"))) throw new Error("Invalid XLSX signature");
+  const width = byKind.png.buffer.readUInt32BE(16);
+  const height = byKind.png.buffer.readUInt32BE(20);
+  if (width !== 1800 || height !== 1200) throw new Error("Unexpected status PNG dimensions");
+  if (process.env.ARTIFACT_TEST_OUTPUT) {
+    fs.mkdirSync(process.env.ARTIFACT_TEST_OUTPUT, { recursive: true });
+    for (const artifact of artifacts) {
+      fs.writeFileSync(path.join(process.env.ARTIFACT_TEST_OUTPUT, artifact.fileName), artifact.buffer);
+    }
+  }
+  console.log(JSON.stringify({
+    metrics: metrics.length,
+    items: data.items.length,
+    evidence: data.evidenceSummary,
+    artifacts: Object.fromEntries(artifacts.map((artifact) => [artifact.kind, artifact.buffer.length])),
+  }));
 }
 
 main().catch((err) => {
