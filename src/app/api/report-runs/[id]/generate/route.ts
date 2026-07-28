@@ -55,7 +55,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           startDate: run.periodStart,
           endDate: run.periodEnd,
           limit: request.jira?.limit,
-        });
+        }).catch((error) => ({
+          count: 0,
+          issues: [],
+          jql: null,
+          error: error instanceof Error ? error.message : "Jira source unavailable",
+        }));
     const outlookResult = request.fixtureOutlookMessages
       ? { count: request.fixtureOutlookMessages.length, messages: request.fixtureOutlookMessages }
       : await searchOutlookMessages({
@@ -63,7 +68,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           startDate: run.periodStart,
           endDate: run.periodEnd,
           limit: request.outlook?.limit,
-        });
+        }).catch((error) => ({
+          count: 0,
+          messages: [],
+          error: error instanceof Error ? error.message : "Outlook source unavailable",
+        }));
     const confluenceResult = await searchConfluenceContext(request.jira?.q || run.clientName).catch((err) => ({
       count: 0,
       pages: [],
@@ -225,7 +234,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           jiraJql: "jql" in jiraResult ? jiraResult.jql : null,
           generatedFileIds: files.map((file) => file.id),
           confluenceError: "error" in confluenceResult ? confluenceResult.error : null,
+          jiraError: "error" in jiraResult ? jiraResult.error : null,
+          outlookError: "error" in outlookResult ? outlookResult.error : null,
           warnings: [
+            "error" in jiraResult ? `Jira was unavailable: ${jiraResult.error}` : null,
+            "error" in outlookResult ? `Outlook was unavailable: ${outlookResult.error}` : null,
             metrics.length ? null : "No structured performance CSV was available.",
             confluenceResult.count ? null : "No sourced industry-trend context was available.",
             brandContext.warning,
