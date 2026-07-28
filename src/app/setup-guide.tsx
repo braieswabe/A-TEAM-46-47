@@ -10,6 +10,13 @@ export type SetupGuideProps = {
   accent: string;
   environment: { name: string; required: boolean; purpose: string }[];
   instructions: string;
+  knowledgeBase: {
+    recommendedFiles: string[];
+    requiredDetails: string[];
+    doNotUpload: string[];
+    readinessPrompt: string;
+    maintenanceNote: string;
+  };
   starters: string[];
   tests: { prompt: string; expected: string }[];
 };
@@ -60,8 +67,9 @@ export default function SetupGuide(props: SetupGuideProps) {
             <li><b>01</b> Prepare the API</li>
             <li><b>02</b> Create the GPT</li>
             <li><b>03</b> Add instructions</li>
-            <li><b>04</b> Connect Actions</li>
-            <li><b>05</b> Test and publish</li>
+            <li><b>04</b> Add Knowledge</li>
+            <li><b>05</b> Connect Actions</li>
+            <li><b>06</b> Test and publish</li>
           </ol>
           <small>Estimated setup time: 15–25 minutes</small>
         </div>
@@ -75,10 +83,11 @@ export default function SetupGuide(props: SetupGuideProps) {
           <a href="#create"><span>03</span> Create the GPT</a>
           <a href="#profile"><span>04</span> Configure profile</a>
           <a href="#instructions"><span>05</span> Add instructions</a>
-          <a href="#actions"><span>06</span> Connect Actions</a>
-          <a href="#test"><span>07</span> Test in Preview</a>
-          <a href="#publish"><span>08</span> Publish safely</a>
-          <a href="#troubleshooting"><span>09</span> Troubleshooting</a>
+          <a href="#knowledge"><span>06</span> Add Knowledge</a>
+          <a href="#actions"><span>07</span> Connect Actions</a>
+          <a href="#test"><span>08</span> Test in Preview</a>
+          <a href="#publish"><span>09</span> Publish safely</a>
+          <a href="#troubleshooting"><span>10</span> Troubleshooting</a>
           <div className="toc-help">
             <strong>Need the endpoints?</strong>
             <span>Use the live console to test every API operation first.</span>
@@ -186,14 +195,46 @@ export default function SetupGuide(props: SetupGuideProps) {
                 <pre>{props.instructions}</pre>
               </div>
               <div className="info-card">
-                <strong>Knowledge files are optional</strong>
-                <p>The live Actions are the source of truth. Upload additional approved reference files only when the GPT must use material that is not available through the API. Never upload secrets, environment files, or credentials.</p>
+                <strong>Knowledge files support the Actions</strong>
+                <p>The live Actions are the source of truth. Add approved Knowledge files when the GPT needs setup guidance, examples, or reference material that is not available through the API.</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="knowledge" className="guide-section">
+            <div className="step-number">06</div>
+            <div>
+              <p className="section-label">Reference uploads</p>
+              <h2>Add GPT Knowledge</h2>
+              <p>Use the GPT Builder’s Knowledge area for approved reference material only. Keep live data, credentials, and private integrations in Actions and environment variables.</p>
+              <div className="knowledge-grid">
+                <div>
+                  <h3>Recommended files</h3>
+                  <ul>{props.knowledgeBase.recommendedFiles.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+                <div>
+                  <h3>Details to add before publishing</h3>
+                  <ul>{props.knowledgeBase.requiredDetails.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>
+              </div>
+              <div className="warning-card">
+                <strong>Do not upload</strong>
+                <p>{props.knowledgeBase.doNotUpload.join(" ")}</p>
+              </div>
+              <div className="schema-card knowledge-prompt">
+                <span>KNOWLEDGE READINESS PROMPT</span>
+                <code>{props.knowledgeBase.readinessPrompt}</code>
+                <div><CopyButton value={props.knowledgeBase.readinessPrompt} label="COPY PROMPT" /></div>
+              </div>
+              <div className="info-card">
+                <strong>Maintenance</strong>
+                <p>{props.knowledgeBase.maintenanceNote}</p>
               </div>
             </div>
           </section>
 
           <section id="actions" className="guide-section">
-            <div className="step-number">06</div>
+            <div className="step-number">07</div>
             <div>
               <p className="section-label">API connection</p>
               <h2>Connect Custom Actions</h2>
@@ -227,7 +268,7 @@ export default function SetupGuide(props: SetupGuideProps) {
           </section>
 
           <section id="test" className="guide-section">
-            <div className="step-number">07</div>
+            <div className="step-number">08</div>
             <div>
               <p className="section-label">Acceptance check</p>
               <h2>Test in Preview</h2>
@@ -246,7 +287,7 @@ export default function SetupGuide(props: SetupGuideProps) {
           </section>
 
           <section id="publish" className="guide-section">
-            <div className="step-number">08</div>
+            <div className="step-number">09</div>
             <div>
               <p className="section-label">Access control</p>
               <h2>Publish safely</h2>
@@ -260,7 +301,7 @@ export default function SetupGuide(props: SetupGuideProps) {
           </section>
 
           <section id="troubleshooting" className="guide-section">
-            <div className="step-number">09</div>
+            <div className="step-number">10</div>
             <div>
               <p className="section-label">Fast diagnosis</p>
               <h2>Troubleshooting</h2>
