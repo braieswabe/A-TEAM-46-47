@@ -4,6 +4,65 @@ info:
   version: 0.1.0
 servers:
   - url: https://conversion-status-sheets-gpt.vercel.app
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    JiraReportRunInput:
+      type: object
+      properties:
+        q:
+          type: string
+          description: Jira search text or JQL-like search phrase.
+        project:
+          type: string
+          description: Optional Jira project key.
+        status:
+          type: string
+          description: Optional Jira issue status filter.
+        limit:
+          type: integer
+          description: Maximum Jira issues to include.
+    OutlookReportRunInput:
+      type: object
+      properties:
+        q:
+          type: string
+          description: Outlook search text.
+        limit:
+          type: integer
+          description: Maximum Outlook messages to include.
+    CreateReportRunRequest:
+      type: object
+      required: [clientName, reportDate, periodStart, periodEnd]
+      properties:
+        clientName:
+          type: string
+          description: Client name for the status sheet.
+        clientId:
+          type: string
+          format: uuid
+          description: Existing client UUID. If omitted, the API finds or creates the client by name.
+        reportDate:
+          type: string
+          description: Report display date, for example 2026-07-28.
+        periodStart:
+          type: string
+          description: Reporting period start date.
+        periodEnd:
+          type: string
+          description: Reporting period end date.
+        jira:
+          $ref: "#/components/schemas/JiraReportRunInput"
+        outlook:
+          $ref: "#/components/schemas/OutlookReportRunInput"
+        performanceCsv:
+          type: string
+          description: Optional CSV text with metric,value,strategy,campaign,location,product columns.
+security:
+  - bearerAuth: []
 paths:
   /api/diagnostics:
     get:
@@ -21,42 +80,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required: [clientName, reportDate, periodStart, periodEnd]
-              properties:
-                clientName:
-                  type: string
-                clientId:
-                  type: string
-                  format: uuid
-                reportDate:
-                  type: string
-                  description: Report display date, for example 2026-07-28
-                periodStart:
-                  type: string
-                periodEnd:
-                  type: string
-                jira:
-                  type: object
-                  properties:
-                    q:
-                      type: string
-                    project:
-                      type: string
-                    status:
-                      type: string
-                    limit:
-                      type: integer
-                outlook:
-                  type: object
-                  properties:
-                    q:
-                      type: string
-                    limit:
-                      type: integer
-                performanceCsv:
-                  type: string
-                  description: Optional CSV text with metric,value,strategy,campaign,location,product columns
+              $ref: "#/components/schemas/CreateReportRunRequest"
       responses:
         "201":
           description: Created report run
@@ -121,10 +145,3 @@ paths:
       responses:
         "200":
           description: Client progress history
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-security:
-  - bearerAuth: []
