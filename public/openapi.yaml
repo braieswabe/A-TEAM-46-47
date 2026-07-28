@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: Conversion Status Sheets GPT API
+  version: 0.1.0
+servers:
+  - url: https://conversion-status-sheets-gpt.vercel.app
+paths:
+  /api/diagnostics:
+    get:
+      operationId: getDiagnostics
+      summary: Check Status Sheets API readiness
+      responses:
+        "200":
+          description: Diagnostics response
+  /api/report-runs:
+    post:
+      operationId: createReportRun
+      summary: Create a status sheet report run
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [clientName, reportDate, periodStart, periodEnd]
+              properties:
+                clientName:
+                  type: string
+                clientId:
+                  type: string
+                  format: uuid
+                reportDate:
+                  type: string
+                  description: Report display date, for example 2026-07-28
+                periodStart:
+                  type: string
+                periodEnd:
+                  type: string
+                jira:
+                  type: object
+                  properties:
+                    q:
+                      type: string
+                    project:
+                      type: string
+                    status:
+                      type: string
+                    limit:
+                      type: integer
+                outlook:
+                  type: object
+                  properties:
+                    q:
+                      type: string
+                    limit:
+                      type: integer
+                performanceCsv:
+                  type: string
+                  description: Optional CSV text with metric,value,strategy,campaign,location,product columns
+      responses:
+        "201":
+          description: Created report run
+  /api/report-runs/{id}:
+    get:
+      operationId: getReportRun
+      summary: Get a report run with sources, status items, recommendations, and file metadata
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Report run detail
+  /api/report-runs/{id}/generate:
+    post:
+      operationId: generateReportRun
+      summary: Fetch evidence, classify rows, generate the XLSX report, and save history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Generated report
+  /api/report-runs/{id}/download:
+    get:
+      operationId: downloadReportRun
+      summary: Download the generated XLSX status sheet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: XLSX workbook
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+  /api/clients/{clientId}/progress:
+    get:
+      operationId: getClientProgress
+      summary: Retrieve historical report progress, completed items, radar items, and recommendations
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Client progress history
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+security:
+  - bearerAuth: []

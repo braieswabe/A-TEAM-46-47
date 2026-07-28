@@ -1,0 +1,9 @@
+.env
+.env.local
+.env.*.local
+.next/
+node_modules
+node_modules/
+tsconfig.tsbuildinfo
+data/generated/*
+!data/generated/.gitkeep
